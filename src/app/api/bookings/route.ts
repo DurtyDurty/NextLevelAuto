@@ -3,7 +3,13 @@ import { CATALOG } from "@data/catalog";
 import { VEHICLES } from "@data/vehicles";
 import type { Booking, ServicePackage, WorkOrderPart, WorkOrderState } from "@/lib/types";
 import { isSlotBookable } from "@/lib/availability";
-import { appendBooking, nextWorkOrderNumber, readBookings } from "@/lib/bookings";
+import {
+  SlotTakenError,
+  appendBooking,
+  nextWorkOrderNumber,
+  readBookings,
+  updateBooking,
+} from "@/lib/bookings";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { sendWorkOrder } from "@/lib/email";
 import { calcTotals } from "@/lib/workOrder";
@@ -130,19 +136,24 @@ export async function POST(request: Request) {
     notification: { emailed: false, detail: "not attempted" },
   };
 
-  // Email the shop before persisting, so the record reflects what happened.
-  booking.notification = await sendWorkOrder(booking);
-
+  // Claim the slot first. The availability check above and this write are not
+  // atomic, so the store re-tests capacity as it inserts — if someone took the
+  // last 7:00 while this customer was typing, we find out here and haven't yet
+  // emailed the shop a work order we're about to reject.
   try {
     await appendBooking(booking);
   } catch (err) {
+    if (err instanceof SlotTakenError) return bad(err.message, 409);
     console.error("[bookings] failed to persist", err);
-    // The shop has the work order by email; don't tell the customer it failed
-    // if it actually reached someone, but don't claim success either.
-    if (!booking.notification.emailed) {
-      return bad("We couldn't save that booking. Call the shop and we'll take it by phone.", 500);
-    }
+    return bad("We couldn't save that booking. Call the shop and we'll take it by phone.", 500);
   }
+
+  // The slot is ours; now tell the shop. If the email fails the booking still
+  // stands, and both the record and the confirmation screen say so plainly.
+  booking.notification = await sendWorkOrder(booking);
+  await updateBooking(booking.id, { notification: booking.notification }).catch((err) => {
+    console.error("[bookings] saved, but couldn't record delivery status", err);
+  });
 
   return NextResponse.json({
     id: booking.id,

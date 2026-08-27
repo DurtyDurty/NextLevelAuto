@@ -28,11 +28,21 @@ npm run build && npm start   # production build
 3. Add environment variables from `.env.example` (at minimum `RESEND_API_KEY` and
    `NEXT_PUBLIC_SITE_URL`, so work orders actually send and OpenGraph images resolve).
 
-**One caveat before real bookings.** Bookings are written to `data/bookings.json`. Vercel's
-filesystem is read-only and ephemeral, so on Vercel a booking will email the shop but will *not*
-persist, and the calendar won't know that slot is taken. Everything that touches storage lives in
-[`src/lib/bookings.ts`](src/lib/bookings.ts) — swap those four functions for Postgres/Supabase and
-the rest of the app is unchanged. Local `npm run dev` persists correctly.
+### Set `DATABASE_URL` before real bookings
+
+Storage picks itself from the environment:
+
+| `DATABASE_URL` | Backend | Behaviour |
+| --- | --- | --- |
+| not set | `data/bookings.json` | Zero-config local dev. **On Vercel this silently loses bookings** — the filesystem is read-only and wiped each deploy, so work orders would email but never save and the calendar would never mark a slot taken. The app logs a loud warning if it detects this. |
+| set | Postgres | Bookings persist, the calendar blocks taken slots, `/admin` shows real history. |
+
+Provision Postgres from the Vercel dashboard (**Storage → Create → Neon/Postgres**); it sets
+`DATABASE_URL` for you. The `bookings` table is created automatically on first write — there's no
+migrate step to forget.
+
+Backends live in [`src/lib/store/`](src/lib/store/) behind a three-method interface. Adding
+Supabase or Airtable means one new file and one line in `index.ts`.
 
 ## What's where
 
@@ -57,7 +67,8 @@ src/app/                  Routes
 
 src/lib/                  Logic
   availability.ts         hours + blocked dates + existing bookings -> bookable slots
-  bookings.ts             The only file that touches storage. Swap this for a database.
+  bookings.ts             What the app calls to read/write bookings
+  store/                  The storage boundary: JSON file locally, Postgres in production
   workOrder.ts            The one place money is calculated, and the work-order text
   calendar.ts             .ics generation and the Google Calendar link
   email.ts                Resend / SMTP / console fallback
@@ -90,7 +101,7 @@ src/lib/                  Logic
 | **Text confirmations** | Not sent. The confirmation screen says the shop will call. | Not built — Phase 1 item. |
 | **Pricing** | Every price, deposit and time estimate is a placeholder from the prototype. The site carries a "sample pricing" footnote wherever they appear. | [`data/services.ts`](data/services.ts) and [`data/catalog.ts`](data/catalog.ts). |
 | **`/admin` auth** | None. It's an unlinked route on a prototype, and so is `PATCH /api/bookings/[id]`. | Put both behind a login before this is public. |
-| **Persistence** | JSON file. Not concurrency-safe across processes, doesn't survive a Vercel deploy. | [`src/lib/bookings.ts`](src/lib/bookings.ts) — four functions to reimplement. |
+| **Persistence** | Postgres when `DATABASE_URL` is set, JSON file otherwise. | [`src/lib/store/`](src/lib/store/) |
 | **Shop street address** | `data/shop.ts` has the city and ZIP but not the street. It appears in the ship-to-shop block and the calendar invite. | [`data/shop.ts`](data/shop.ts) — see `TODO(Otis)`. |
 
 ## What the shop needs to supply

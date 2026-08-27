@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.1.0",
     "next": "^15.5.24",
     "nodemailer": "^6.9.16",
     "react": "^19.1.0",
