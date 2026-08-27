@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+.env
+.env.local
+
+# Work-order emails written to disk when no SMTP credentials are configured.
+data/outbox/
+
+# NOTE: data/bookings.json is committed on purpose — it is the MVP's database.
+# Real bookings written locally will show up as a diff. Swap it for Postgres
+# (see src/lib/bookings.ts) before this matters.

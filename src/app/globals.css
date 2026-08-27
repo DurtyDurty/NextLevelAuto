@@ -1,0 +1,241 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Component classes lifted from nla/reference-prototype.html so the JSX reads
+ * like the prototype did. Colors and fonts come from tailwind.config.ts.
+ */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-ink text-paper font-sans text-base leading-normal antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-extrabold uppercase;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-brand;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-wrap px-5;
+  }
+
+  /* --- buttons --- */
+  .cta {
+    @apply inline-flex items-center justify-center rounded-md border-0 bg-brand px-4 py-2.5
+      text-sm font-semibold text-ink transition-colors hover:bg-brand-dark
+      disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand;
+  }
+
+  .ghost {
+    @apply inline-flex items-center justify-center rounded-md border border-line bg-transparent
+      px-3.5 py-2.5 text-sm font-medium text-paper transition-colors hover:border-paper;
+  }
+
+  .ghost-on {
+    @apply border-brand text-paper;
+  }
+
+  /* --- typography --- */
+  .eyebrow {
+    @apply mb-2 font-mono text-xs uppercase tracking-[0.14em] text-muted;
+  }
+
+  .h2 {
+    @apply mb-2 font-display text-[clamp(30px,4vw,44px)] font-extrabold uppercase leading-none tracking-[0.02em];
+  }
+
+  .sub {
+    @apply mb-6 max-w-[620px] text-muted;
+  }
+
+  .note {
+    @apply text-xs leading-relaxed text-muted;
+  }
+
+  /* --- cards --- */
+  .card {
+    @apply flex flex-col gap-3 rounded-xl border border-line bg-panel p-5;
+  }
+
+  .card-title {
+    @apply m-0 font-display text-2xl font-extrabold uppercase leading-[1.05];
+  }
+
+  .grid-cards {
+    @apply grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))];
+  }
+
+  /* --- badges --- */
+  .badge {
+    @apply rounded border border-line px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-muted;
+  }
+
+  .badge-rec {
+    @apply border-brand text-brand;
+  }
+
+  .badge-tested {
+    @apply border-ok text-ok;
+  }
+
+  /* --- chips --- */
+  .chip {
+    @apply rounded-full border border-line px-3 py-1.5 text-sm text-muted transition-colors
+      hover:border-paper hover:text-paper;
+  }
+
+  .chip-on {
+    @apply border-paper text-paper;
+  }
+
+  /* --- service card bits --- */
+  .price {
+    @apply font-display text-3xl font-extrabold leading-none;
+  }
+
+  .price small {
+    @apply ml-1.5 font-sans text-xs font-medium text-muted;
+  }
+
+  .inc {
+    @apply m-0 list-none p-0 text-sm text-body;
+  }
+
+  .inc li {
+    @apply border-t border-dashed border-line py-1;
+  }
+
+  .inc li:first-child {
+    @apply border-t-0;
+  }
+
+  .video-slot {
+    @apply grid aspect-video place-items-center rounded-lg border border-dashed border-line
+      bg-gradient-to-br from-[#17171a] to-[#101012] text-muted;
+  }
+
+  /* --- work order drawer --- */
+  .field-label {
+    @apply mb-1.5 block text-xs uppercase tracking-[0.08em] text-muted;
+  }
+
+  .input {
+    @apply w-full rounded-md border border-line bg-panel px-3 py-2.5 text-paper
+      placeholder:text-muted/70 focus:border-paper focus:outline-none;
+  }
+
+  .lines {
+    @apply my-3.5 overflow-hidden rounded-lg border border-line;
+  }
+
+  .line {
+    @apply flex items-start justify-between gap-3 border-t border-line px-3 py-2.5 text-sm;
+  }
+
+  .line:first-child {
+    @apply border-t-0;
+  }
+
+  .line-total {
+    @apply bg-panel font-display text-xl uppercase;
+  }
+
+  .slot-btn {
+    @apply rounded-md border border-line bg-panel px-1 py-2 text-[13px] text-paper transition-colors
+      hover:border-paper disabled:cursor-not-allowed disabled:border-line disabled:text-muted/40
+      disabled:line-through disabled:hover:border-line;
+  }
+
+  .slot-on {
+    @apply border-brand bg-white/[0.08];
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * react-day-picker v9, themed to match the prototype.
+ * ------------------------------------------------------------------------- */
+.rdp-root {
+  --rdp-accent-color: #f3f1ec;
+  --rdp-accent-background-color: rgba(255, 255, 255, 0.1);
+  --rdp-day-height: 38px;
+  --rdp-day-width: 38px;
+  --rdp-day_button-height: 36px;
+  --rdp-day_button-width: 36px;
+  --rdp-day_button-border-radius: 6px;
+  --rdp-selected-border: 2px solid #f3f1ec;
+  --rdp-outside-opacity: 0.35;
+  --rdp-disabled-opacity: 0.3;
+  --rdp-font-family: inherit;
+  --rdp-nav_button-height: 32px;
+  --rdp-nav_button-width: 32px;
+
+  font-size: 14px;
+  color: #f3f1ec;
+}
+
+.rdp-month_caption {
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.rdp-weekday {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9a9a9f;
+  font-weight: 500;
+}
+
+.rdp-day_button:hover:not([disabled]) {
+  background: #141416;
+  border: 1px solid #26262a;
+}
+
+.rdp-today:not(.rdp-selected) .rdp-day_button {
+  color: #3fb37f;
+  font-weight: 700;
+}
+
+.rdp-disabled {
+  text-decoration: line-through;
+}
+
+.rdp-chevron {
+  fill: #f3f1ec;
+}
+
+/* Respect the user's motion preference, as the prototype did. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hide the feed strip's scrollbar without disabling scrolling. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
