@@ -59,7 +59,19 @@ function constantTimeEqual(a: string, b: string): boolean {
 }
 
 export const config = {
-  // Everything except Next's own immutable build output, which carries no
-  // content worth gating and is requested before the browser has credentials.
-  matcher: ["/((?!_next/static|_next/image).*)"],
+  /**
+   * Everything, build output included.
+   *
+   * Excluding /_next/static looked harmless — it's "just" compiled JS — but the
+   * parts catalog is imported by a client component, so brand names and prices
+   * end up inside a chunk that anyone could read without the password. Finding
+   * the chunk's hashed filename needs the gated HTML first, so this was never
+   * wide open, but obscurity isn't the gate we said we shipped.
+   *
+   * Cost of gating it: assets can't be shared-cached by the CDN, and middleware
+   * runs per asset. Irrelevant at preview traffic. Browsers send Basic
+   * credentials on every same-origin request once authenticated, so nothing
+   * needs to change client-side.
+   */
+  matcher: ["/(.*)"],
 };
