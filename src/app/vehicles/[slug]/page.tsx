@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { VEHICLES, getVehicle } from "@data/vehicles";
 import { PartCard } from "@/components/PartCard";
 import { ServiceCard } from "@/components/ServiceCard";
+import { ServiceMenuCard } from "@/components/ServiceMenuCard";
 import { BookLaborCard } from "@/components/BookLaborCard";
 
 export function generateStaticParams() {
@@ -82,6 +83,30 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
               <ServiceCard key={s.id} service={s} vehicleSlug={vehicle.slug} />
             ))}
           </div>
+
+          <h3 className="mb-1 mt-9 font-display text-[26px] uppercase leading-tight">
+            Or build the visit yourself
+          </h3>
+          <p className="sub">
+            Tick what your car needs. Everything you pick lands on one work order, for one
+            appointment.
+          </p>
+          <div className="grid-cards">
+            <ServiceMenuCard
+              title="Service package"
+              blurb="Maintenance, à la carte. Combine as many as you need — trans fluid and an oil change on the same visit costs one trip."
+              items={vehicle.menu}
+              vehicleSlug={vehicle.slug}
+            />
+            <ServiceMenuCard
+              title="Installs"
+              blurb="Labor only, for parts you bring or buy here. Brakes, performance, cosmetic — your call on what goes on."
+              items={vehicle.installs}
+              vehicleSlug={vehicle.slug}
+              ctaLabel="Add installs to work order"
+            />
+          </div>
+
           <p className="note mt-3.5">
             Sample pricing. Every price, deposit and time estimate is a placeholder until the shop
             confirms it.

@@ -91,7 +91,10 @@ Supabase or Airtable means one new file and one line in `index.ts`.
 data/                     Everything the shop edits. No database.
   shop.ts                 Address, phone, hours, mobile fee, parts lead time, policy text
   vehicles.ts             The vehicle menu — IS F, RC F, GS F, IS500, LC500, F Sport, other makes
-  services.ts             Service packages per platform (V8 / V6 / OTHER) + the parts on each
+  services.ts             Per platform (V8 / V6 / OTHER), three lists + the parts on each:
+                            services  bundles, booked with one click
+                            menu      à la carte maintenance, ticked from the Service package tile
+                            installs  labor-only work, ticked from the Installs tile
   catalog.ts              The parts store — Suckerpunch, ZenCarbonFiber, PPE, JDM Culture
   hours.ts                Bookable arrival slots per weekday, slot capacity, lead time
   blockedDates.ts         Holidays and closures

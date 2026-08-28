@@ -8,13 +8,16 @@ import { longDate, money, slotLabelWithMeridiem } from "@/lib/format";
  * customer saw and what the shop receives can't drift.
  */
 export function calcTotals(
-  state: Pick<WorkOrderState, "service" | "parts" | "loc">,
+  state: Pick<WorkOrderState, "services" | "parts" | "loc">,
 ): BookingTotals {
-  const servicePrice = state.service?.p ?? 0;
+  // Quoted jobs carry p: 0, so they add nothing to the estimate — their deposit
+  // still holds the date, and the shop fills in the real number.
+  const servicePrice = state.services.reduce((sum, s) => sum + s.p, 0);
   const partsTotal = state.parts.reduce((sum, p) => sum + p.p, 0);
-  // Mobile only applies when there's actual labor to come out for.
-  const mobileFee = state.loc === "mobile" && state.service ? SHOP.mobileFee : 0;
-  const deposit = state.service?.d ?? 0;
+  // Mobile is one fee for the visit, not per job, and only when there's actual
+  // labor to come out for.
+  const mobileFee = state.loc === "mobile" && state.services.length > 0 ? SHOP.mobileFee : 0;
+  const deposit = state.services.reduce((sum, s) => sum + s.d, 0);
 
   return {
     servicePrice,
@@ -36,10 +39,21 @@ export function priceLabel(p: {
   return (p.from ? "from " : "") + money(p.p);
 }
 
-/** "NLA-48210 · 2019 RC F · Major refresh" — the calendar invite title. */
+/**
+ * "NLA-48210 · 2019 RC F · Major refresh" — the calendar invite title.
+ *
+ * A visit can carry several jobs, but a calendar entry has to stay readable at
+ * a glance in a week view, so it names the first and counts the rest. The full
+ * list is in the invite description.
+ */
 export function workOrderTitle(b: Booking): string {
   const vehicle = [b.vehicle.year, b.vehicle.model].filter(Boolean).join(" ");
-  const service = b.service?.n ?? "Parts order";
+  const [first, ...rest] = b.services;
+  const service = !first
+    ? "Parts order"
+    : rest.length > 0
+      ? `${first.n} +${rest.length}`
+      : first.n;
   return `${b.id} · ${vehicle} · ${service}`;
 }
 
@@ -70,11 +84,14 @@ export function workOrderText(b: Booking): string {
 
   L.push("LINE ITEMS");
   L.push("-".repeat(52));
-  if (b.service) {
-    L.push(
-      `  ${b.service.n}${b.loc === "mobile" ? " · mobile" : ""}`.padEnd(40) +
-        (b.service.quote ? "quoted" : money(b.service.p)).padStart(12),
-    );
+  if (b.services.length) {
+    for (const s of b.services) {
+      L.push(
+        `  ${s.n}${s.t ? ` · ${s.t}` : ""}`.padEnd(40) +
+          (s.quote ? "quoted" : money(s.p)).padStart(12),
+      );
+    }
+    if (b.loc === "mobile") L.push("  (mobile — go to the customer)");
   } else {
     L.push("  (no service selected — parts only)");
   }
@@ -90,6 +107,11 @@ export function workOrderText(b: Booking): string {
   }
   L.push("-".repeat(52));
   L.push("  Estimated total".padEnd(40) + money(b.totals.estimatedTotal).padStart(12));
+  // Now that a visit can mix priced and quoted jobs, say so — otherwise the
+  // estimate reads as the whole bill when it isn't.
+  if (b.services.some((s) => s.quote) || b.parts.some((p) => p.quote)) {
+    L.push("  ^ quoted items above are NOT in that number — call with the real price.");
+  }
   L.push("  Due today (deposit + parts)".padEnd(40) + money(b.totals.dueToday).padStart(12));
   L.push(
     `  Payment status`.padEnd(40) +

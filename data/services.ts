@@ -1,18 +1,33 @@
 import type { Part, ServicePackage } from "@/lib/types";
 
 /**
- * Service packages and the parts that hang off them, grouped by platform.
+ * What the shop sells, grouped by platform, in three lists:
  *
- * SAMPLE PRICING. Every price, deposit and time estimate here is a placeholder
- * from the prototype. Otis: these are the numbers to correct first — the site
- * carries a "sample pricing" footnote until they're real.
+ *   services  Bundles. One click books the whole thing — "Major refresh".
+ *   menu      À la carte maintenance, ticked from the "Service package" tile.
+ *             Trans fluid, oil, gaskets, valley plate. A customer combines
+ *             these for one visit instead of taking a prepackaged bundle.
+ *   installs  Labor only, ticked from the "Installs" tile. Brakes through
+ *             performance and cosmetic. Customer supplies the part or buys it
+ *             from the parts store.
+ *
+ * SAMPLE PRICING. Every price, deposit and time estimate here is a placeholder.
+ * Otis: these are the numbers to correct first — the site carries a "sample
+ * pricing" footnote until they're real. The menu and installs lists in
+ * particular were drafted from the jobs you described, not from your price
+ * sheet, so read them before anyone sees them.
  *
  * `videoUrl` is empty on every package. Drop a Vimeo/YouTube embed URL in and
  * the dashed "Otis explains this service" slot becomes a real player.
  */
 
-/** Shared 2UR-GSE packages: IS F, RC F, GS F, IS500, LC500. */
-export const V8: { services: ServicePackage[]; parts: Part[] } = {
+/** Shared 2UR-GSE offerings: IS F, RC F, GS F, IS500, LC500. */
+export const V8: {
+  services: ServicePackage[];
+  menu: ServicePackage[];
+  installs: ServicePackage[];
+  parts: Part[];
+} = {
   services: [
     {
       id: "v8-major-refresh",
@@ -31,6 +46,35 @@ export const V8: { services: ServicePackage[]; parts: Part[] } = {
       videoUrl: "",
     },
     {
+      id: "v8-cooling-refresh",
+      n: "Cooling system refresh",
+      p: 1150,
+      d: 200,
+      badges: ["rec", "100k+ miles"],
+      t: "~5 hrs",
+      inc: [
+        "Water pump & thermostat",
+        "Radiator hoses & clamps",
+        "Serpentine belt & tensioner",
+        "Toyota coolant, system bled",
+      ],
+      videoUrl: "",
+    },
+    {
+      id: "v8-detail-ceramic",
+      n: "Detail & ceramic",
+      p: 600,
+      d: 100,
+      badges: ["Mobile available"],
+      t: "~1 day",
+      inc: ["Paint correction", "Ceramic coating", "Interior deep clean"],
+      from: true,
+      videoUrl: "",
+    },
+  ],
+
+  menu: [
+    {
       id: "v8-trans-service",
       n: "Transmission service",
       p: 425,
@@ -46,17 +90,91 @@ export const V8: { services: ServicePackage[]; parts: Part[] } = {
       videoUrl: "",
     },
     {
-      id: "v8-cooling-refresh",
-      n: "Cooling system refresh",
-      p: 1150,
+      id: "v8-oil-service",
+      n: "Engine oil & filter",
+      p: 165,
+      d: 50,
+      badges: ["rec"],
+      t: "~45 min",
+      inc: ["Full synthetic", "OE filter & drain washer", "Level and leak check"],
+      videoUrl: "",
+    },
+    {
+      id: "v8-diff-fluid",
+      n: "Differential fluid",
+      p: 145,
+      d: 50,
+      badges: [],
+      t: "~45 min",
+      inc: ["Rear diff drain & fill", "Fill plug and washer", "Leak check"],
+      videoUrl: "",
+    },
+    {
+      id: "v8-brake-fluid",
+      n: "Brake fluid flush",
+      p: 140,
+      d: 50,
+      badges: [],
+      t: "~1 hr",
+      inc: ["Full bleed, all four corners", "DOT4", "Pedal feel checked on a test drive"],
+      videoUrl: "",
+    },
+    {
+      id: "v8-spark-plugs",
+      n: "Spark plugs",
+      p: 495,
+      d: 100,
+      badges: ["100k+ miles"],
+      t: "~3 hrs",
+      inc: ["Eight plugs, gapped", "Coil boots inspected", "Intake reseal as needed"],
+      videoUrl: "",
+    },
+    {
+      id: "v8-valve-cover-gaskets",
+      n: "Valve cover gaskets",
+      p: 795,
       d: 200,
-      badges: ["rec", "100k+ miles"],
+      badges: ["rec"],
       t: "~5 hrs",
       inc: [
-        "Water pump & thermostat",
-        "Radiator hoses & clamps",
-        "Serpentine belt & tensioner",
-        "Toyota coolant, system bled",
+        "Both banks, OE gaskets",
+        "Spark plug tube seals",
+        "Cam cover hardware inspected",
+        "Cleaned and leak-checked",
+      ],
+      videoUrl: "",
+    },
+    {
+      id: "v8-valley-plate",
+      n: "Valley plate & gaskets",
+      p: 0,
+      d: 300,
+      badges: ["tested"],
+      t: "quoted · ~1 day",
+      inc: [
+        "Valley plate reseal — the 2UR job that soaks the V",
+        "Water pump and coolant crossover gaskets while it's open",
+        "Knock sensor harness inspected, replaced if it's brittle",
+        "Quoted per car — how far it goes depends on what's found",
+      ],
+      quote: true,
+      videoUrl: "",
+    },
+  ],
+
+  installs: [
+    {
+      id: "v8-brake-install",
+      n: "Brake install",
+      p: 285,
+      d: 75,
+      labor: true,
+      badges: ["Labor only"],
+      t: "~2 hrs",
+      inc: [
+        "Pads and rotors, front or rear",
+        "Customer-supplied or bought here",
+        "Hardware cleaned, bed-in test drive",
       ],
       videoUrl: "",
     },
@@ -92,27 +210,50 @@ export const V8: { services: ServicePackage[]; parts: Part[] } = {
       videoUrl: "",
     },
     {
-      id: "v8-detail-ceramic",
-      n: "Detail & ceramic",
-      p: 600,
+      id: "v8-suspension-install",
+      n: "Suspension install",
+      p: 495,
+      d: 150,
+      labor: true,
+      badges: ["Labor only"],
+      t: "~4 hrs",
+      inc: [
+        "Coilovers, lowering springs or shocks",
+        "Ride height set to your spec",
+        "Alignment recommended after — not included",
+      ],
+      videoUrl: "",
+    },
+    {
+      id: "v8-cosmetic-install",
+      n: "Cosmetic & trim install",
+      p: 0,
       d: 100,
-      badges: ["Mobile available"],
-      t: "~1 day",
-      inc: ["Paint correction", "Ceramic coating", "Interior deep clean"],
-      from: true,
+      labor: true,
+      badges: ["Labor only"],
+      t: "quoted",
+      inc: [
+        "Carbon lips, spoilers, diffusers, splitters",
+        "Badges, grilles, interior trim",
+        "Quoted from photos — send them with your notes",
+      ],
+      quote: true,
       videoUrl: "",
     },
   ],
+
   parts: [
     {
       id: "v8-ppe-headers",
       b: "PPE",
       n: "PPE Long-tube headers",
-      p: 1795,
-      tag: "MAP",
+      // Priced per vehicle — the shop quotes it rather than listing one number.
+      p: 0,
+      tag: "quoted",
       badges: ["tested", "Performance pick"],
       fit: "IS F · RC F · GS F · IS500",
       with: "exhaust gaskets, header hardware kit, plugs, a tune",
+      quote: true,
       platforms: ["isf", "rcf", "gsf", "is500"],
     },
     {
@@ -153,7 +294,12 @@ export const V8: { services: ServicePackage[]; parts: Part[] } = {
 };
 
 /** F Sport V6: IS / GS / RC 350. */
-export const V6: { services: ServicePackage[]; parts: Part[] } = {
+export const V6: {
+  services: ServicePackage[];
+  menu: ServicePackage[];
+  installs: ServicePackage[];
+  parts: Part[];
+} = {
   services: [
     {
       id: "v6-100k-service",
@@ -172,6 +318,20 @@ export const V6: { services: ServicePackage[]; parts: Part[] } = {
       videoUrl: "",
     },
     {
+      id: "v6-detail-ceramic",
+      n: "Detail & ceramic",
+      p: 600,
+      d: 100,
+      badges: ["Mobile available"],
+      t: "~1 day",
+      inc: ["Paint correction", "Ceramic coating", "Interior deep clean"],
+      from: true,
+      videoUrl: "",
+    },
+  ],
+
+  menu: [
+    {
       id: "v6-trans-service",
       n: "Transmission service",
       p: 395,
@@ -182,6 +342,16 @@ export const V6: { services: ServicePackage[]; parts: Part[] } = {
       videoUrl: "",
     },
     {
+      id: "v6-oil-service",
+      n: "Engine oil & filter",
+      p: 145,
+      d: 50,
+      badges: ["rec"],
+      t: "~45 min",
+      inc: ["Full synthetic", "OE filter & drain washer", "Level and leak check"],
+      videoUrl: "",
+    },
+    {
       id: "v6-brake-service",
       n: "Brake service",
       p: 520,
@@ -189,6 +359,59 @@ export const V6: { services: ServicePackage[]; parts: Part[] } = {
       badges: ["rec"],
       t: "~2 hrs",
       inc: ["Pads & rotors (parts + labor)", "Fluid flush", "Bed-in test drive"],
+      videoUrl: "",
+    },
+    {
+      id: "v6-brake-fluid",
+      n: "Brake fluid flush",
+      p: 130,
+      d: 50,
+      badges: [],
+      t: "~1 hr",
+      inc: ["Full bleed, all four corners", "DOT4", "Pedal feel checked on a test drive"],
+      videoUrl: "",
+    },
+    {
+      id: "v6-spark-plugs",
+      n: "Spark plugs",
+      p: 425,
+      d: 100,
+      badges: ["100k+ miles"],
+      t: "~2–3 hrs",
+      inc: ["Six plugs, gapped", "Coil boots inspected", "Intake reseal as needed"],
+      videoUrl: "",
+    },
+    {
+      id: "v6-gaskets-seals",
+      n: "Gasket & seal service",
+      p: 0,
+      d: 200,
+      badges: [],
+      t: "quoted",
+      inc: [
+        "Valve covers, cam seals, oil cooler",
+        "Quoted per car once it's on the lift",
+        "Photo report of what was found",
+      ],
+      quote: true,
+      videoUrl: "",
+    },
+  ],
+
+  installs: [
+    {
+      id: "v6-brake-install",
+      n: "Brake install",
+      p: 265,
+      d: 75,
+      labor: true,
+      badges: ["Labor only"],
+      t: "~2 hrs",
+      inc: [
+        "Pads and rotors, front or rear",
+        "Customer-supplied or bought here",
+        "Hardware cleaned, bed-in test drive",
+      ],
       videoUrl: "",
     },
     {
@@ -203,17 +426,38 @@ export const V6: { services: ServicePackage[]; parts: Part[] } = {
       videoUrl: "",
     },
     {
-      id: "v6-detail-ceramic",
-      n: "Detail & ceramic",
-      p: 600,
+      id: "v6-suspension-install",
+      n: "Suspension install",
+      p: 450,
+      d: 150,
+      labor: true,
+      badges: ["Labor only"],
+      t: "~4 hrs",
+      inc: [
+        "Coilovers, lowering springs or shocks",
+        "Ride height set to your spec",
+        "Alignment recommended after — not included",
+      ],
+      videoUrl: "",
+    },
+    {
+      id: "v6-cosmetic-install",
+      n: "Cosmetic & trim install",
+      p: 0,
       d: 100,
-      badges: ["Mobile available"],
-      t: "~1 day",
-      inc: ["Paint correction", "Ceramic coating", "Interior deep clean"],
-      from: true,
+      labor: true,
+      badges: ["Labor only"],
+      t: "quoted",
+      inc: [
+        "Carbon lips, spoilers, diffusers, splitters",
+        "Badges, grilles, interior trim",
+        "Quoted from photos — send them with your notes",
+      ],
+      quote: true,
       videoUrl: "",
     },
   ],
+
   parts: [
     {
       id: "v6-intake",
@@ -252,7 +496,12 @@ export const V6: { services: ServicePackage[]; parts: Part[] } = {
 };
 
 /** Everything else. Quote-based, so nobody gets turned away. */
-export const OTHER: { services: ServicePackage[]; parts: Part[] } = {
+export const OTHER: {
+  services: ServicePackage[];
+  menu: ServicePackage[];
+  installs: ServicePackage[];
+  parts: Part[];
+} = {
   services: [
     {
       id: "other-full-service",
@@ -265,22 +514,6 @@ export const OTHER: { services: ServicePackage[]; parts: Part[] } = {
         "Oil, filters, fluids, plugs, belts",
         "Brake & suspension inspection",
         "Photo report",
-      ],
-      quote: true,
-      videoUrl: "",
-    },
-    {
-      id: "other-performance-install",
-      n: "Performance install (labor)",
-      p: 0,
-      d: 150,
-      labor: true,
-      badges: ["Labor only"],
-      t: "quoted",
-      inc: [
-        "Intake, exhaust, downpipe, suspension, brakes",
-        "Customer-supplied parts welcome",
-        "Fitment verified on arrival",
       ],
       quote: true,
       videoUrl: "",
@@ -307,5 +540,123 @@ export const OTHER: { services: ServicePackage[]; parts: Part[] } = {
       videoUrl: "",
     },
   ],
+
+  menu: [
+    {
+      id: "other-oil-service",
+      n: "Engine oil & filter",
+      p: 0,
+      d: 50,
+      badges: [],
+      t: "quoted",
+      inc: ["Full synthetic", "OE-spec filter", "Level and leak check"],
+      quote: true,
+      videoUrl: "",
+    },
+    {
+      id: "other-trans-service",
+      n: "Transmission service",
+      p: 0,
+      d: 100,
+      badges: [],
+      t: "quoted",
+      inc: ["Drain & fill or exchange", "Filter and pan gasket where fitted"],
+      quote: true,
+      videoUrl: "",
+    },
+    {
+      id: "other-brake-service",
+      n: "Brake service",
+      p: 0,
+      d: 100,
+      badges: [],
+      t: "quoted",
+      inc: ["Pads, rotors, fluid", "Bed-in test drive"],
+      quote: true,
+      videoUrl: "",
+    },
+    {
+      id: "other-gaskets-seals",
+      n: "Gaskets & seals",
+      p: 0,
+      d: 150,
+      badges: [],
+      t: "quoted",
+      inc: [
+        "Valve covers, oil pan, cam seals",
+        "Quoted per car once it's on the lift",
+        "Photo report of what was found",
+      ],
+      quote: true,
+      videoUrl: "",
+    },
+    {
+      id: "other-diagnostics",
+      n: "Diagnostics",
+      p: 0,
+      d: 75,
+      badges: [],
+      t: "quoted",
+      inc: ["Scan, live data, road test", "Written findings before any work starts"],
+      quote: true,
+      videoUrl: "",
+    },
+  ],
+
+  installs: [
+    {
+      id: "other-performance-install",
+      n: "Performance install",
+      p: 0,
+      d: 150,
+      labor: true,
+      badges: ["Labor only"],
+      t: "quoted",
+      inc: [
+        "Intake, exhaust, downpipe, suspension, brakes",
+        "Customer-supplied parts welcome",
+        "Fitment verified on arrival",
+      ],
+      quote: true,
+      videoUrl: "",
+    },
+    {
+      id: "other-brake-install",
+      n: "Brake install",
+      p: 0,
+      d: 100,
+      labor: true,
+      badges: ["Labor only"],
+      t: "quoted",
+      inc: ["Pads and rotors, front or rear", "Customer-supplied or bought here"],
+      quote: true,
+      videoUrl: "",
+    },
+    {
+      id: "other-suspension-install",
+      n: "Suspension install",
+      p: 0,
+      d: 150,
+      labor: true,
+      badges: ["Labor only"],
+      t: "quoted",
+      inc: ["Coilovers, springs or shocks", "Ride height set to your spec"],
+      quote: true,
+      videoUrl: "",
+    },
+    {
+      id: "other-cosmetic-install",
+      n: "Cosmetic & trim install",
+      p: 0,
+      d: 100,
+      labor: true,
+      badges: ["Labor only"],
+      t: "quoted",
+      inc: ["Lips, spoilers, diffusers, splitters", "Quoted from photos"],
+      quote: true,
+      videoUrl: "",
+    },
+  ],
+
   parts: [],
 };

@@ -69,7 +69,13 @@ export function AdminTable({ bookings }: { bookings: Booking[] }) {
                   {b.vehicle.year} {b.vehicle.model}
                   {b.vehicle.miles && <div className="text-muted">{b.vehicle.miles} mi</div>}
                 </Td>
-                <Td>{b.service?.n ?? <span className="text-muted">parts only</span>}</Td>
+                <Td>
+                  {b.services.length === 0 ? (
+                    <span className="text-muted">parts only</span>
+                  ) : (
+                    b.services.map((s) => <div key={s.id}>{s.n}</div>)
+                  )}
+                </Td>
                 <Td>
                   {b.customer.name}
                   <div className="text-muted">{b.customer.phone}</div>

@@ -34,7 +34,7 @@ import { calcTotals } from "@/lib/workOrder";
  */
 
 const EMPTY_STATE: WorkOrderState = {
-  service: null,
+  services: [],
   parts: [],
   loc: "shop",
   vehicleSlug: null,
@@ -64,7 +64,8 @@ interface WorkOrderContextValue {
   closeAll: () => void;
   /** Mutations. */
   pickService: (service: ServicePackage, vehicleSlug: VehicleSlug) => void;
-  clearService: () => void;
+  addServices: (services: ServicePackage[], vehicleSlug: VehicleSlug) => void;
+  removeService: (id: string) => void;
   addPart: (part: Part, mode: ShipMode) => void;
   removePart: (index: number) => void;
   setLoc: (loc: ServiceLocation) => void;
@@ -138,31 +139,59 @@ export function WorkOrderProvider({ children }: { children: ReactNode }) {
     };
   }, [drawerOpen, menuOpen]);
 
-  const pickService = useCallback(
-    (service: ServicePackage, vehicleSlug: VehicleSlug) => {
-      const wo: WorkOrderService = {
-        id: service.id,
-        n: service.n + (service.labor ? " (labor)" : ""),
-        p: service.p,
-        d: service.d,
-        quote: service.quote,
-      };
-      setState((s) => ({
-        ...s,
-        service: wo,
-        vehicleSlug,
-        // Only prefill the model if the customer hasn't picked one themselves.
-        model: s.vehicleSlug === null ? defaultModelFor(vehicleSlug) : s.model,
-      }));
+  /**
+   * Adds one or more jobs to the order and opens the drawer.
+   *
+   * Additive and deduplicated by id: a customer can tick three items on the
+   * Service package tile, then add an install, then come back for a bundle,
+   * and the order accumulates instead of replacing. Re-adding something
+   * already on the order is a no-op rather than a duplicate line.
+   */
+  const addServices = useCallback(
+    (services: ServicePackage[], vehicleSlug: VehicleSlug) => {
+      if (services.length === 0) return;
+
+      setState((s) => {
+        const have = new Set(s.services.map((x) => x.id));
+        const added = services
+          .filter((svc) => !have.has(svc.id))
+          .map<WorkOrderService>((svc) => ({
+            id: svc.id,
+            n: svc.n + (svc.labor ? " (labor)" : ""),
+            p: svc.p,
+            d: svc.d,
+            quote: svc.quote,
+            t: svc.t,
+          }));
+
+        return {
+          ...s,
+          services: [...s.services, ...added],
+          vehicleSlug,
+          // Only prefill the model if the customer hasn't picked one themselves.
+          model: s.vehicleSlug === null ? defaultModelFor(vehicleSlug) : s.model,
+        };
+      });
+
       setMenuOpen(false);
       setDrawerOpen(true);
-      toast(`${service.n} added`);
+      toast(
+        services.length === 1 ? `${services[0].n} added` : `${services.length} jobs added`,
+      );
     },
     [toast],
   );
 
-  const clearService = useCallback(() => {
-    setState((s) => ({ ...s, service: null }));
+  /** One bundle card's Book button. */
+  const pickService = useCallback(
+    (service: ServicePackage, vehicleSlug: VehicleSlug) => {
+      addServices([service], vehicleSlug);
+    },
+    [addServices],
+  );
+
+  const removeService = useCallback((id: string) => {
+    setState((s) => ({ ...s, services: s.services.filter((x) => x.id !== id) }));
   }, []);
 
   const addPart = useCallback(
@@ -210,7 +239,8 @@ export function WorkOrderProvider({ children }: { children: ReactNode }) {
       toggleMenu,
       closeAll,
       pickService,
-      clearService,
+      addServices,
+      removeService,
       addPart,
       removePart,
       setLoc,
@@ -229,7 +259,8 @@ export function WorkOrderProvider({ children }: { children: ReactNode }) {
       toggleMenu,
       closeAll,
       pickService,
-      clearService,
+      addServices,
+      removeService,
       addPart,
       removePart,
       setLoc,

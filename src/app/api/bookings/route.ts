@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { CATALOG } from "@data/catalog";
 import { VEHICLES } from "@data/vehicles";
-import type { Booking, ServicePackage, WorkOrderPart, WorkOrderState } from "@/lib/types";
+import type {
+  Booking,
+  ServicePackage,
+  WorkOrderPart,
+  WorkOrderService,
+  WorkOrderState,
+} from "@/lib/types";
 import { isSlotBookable } from "@/lib/availability";
 import {
   SlotTakenError,
@@ -23,9 +29,12 @@ export const dynamic = "force-dynamic";
  */
 const PAYMENTS_ENABLED = process.env.PAYMENTS_ENABLED === "true";
 
-/** Every service the site offers, flattened, so we can price by id. */
+/**
+ * Every service the site offers — bundles, à la carte menu and installs alike —
+ * flattened, so we can price any of them by id.
+ */
 const SERVICES_BY_ID = new Map<string, ServicePackage>(
-  VEHICLES.flatMap((v) => v.services).map((s) => [s.id, s]),
+  VEHICLES.flatMap((v) => [...v.services, ...v.menu, ...v.installs]).map((s) => [s.id, s]),
 );
 
 /** Every part the site offers, flattened, so we can price by id. */
@@ -59,9 +68,24 @@ export async function POST(request: Request) {
 
   // --- reprice from the catalog, never from the client ----------------------
   // The browser sends ids; prices come from /data. A tampered request can't
-  // book a $1,795 header install for $1.
-  const service = draft?.service?.id ? SERVICES_BY_ID.get(draft.service.id) : undefined;
-  if (draft?.service?.id && !service) return bad("That service is no longer offered.");
+  // book a $1,150 cooling refresh for $1.
+  // Deduplicated by id, so a replayed request can't bill the same job twice.
+  const services: WorkOrderService[] = [];
+  const seenServices = new Set<string>();
+  for (const line of Array.isArray(draft?.services) ? draft.services : []) {
+    const svc = line?.id ? SERVICES_BY_ID.get(line.id) : undefined;
+    if (!svc) return bad("One of those services is no longer offered. Remove it and try again.");
+    if (seenServices.has(svc.id)) continue;
+    seenServices.add(svc.id);
+    services.push({
+      id: svc.id,
+      n: svc.n + (svc.labor ? " (labor)" : ""),
+      p: svc.p,
+      d: svc.d,
+      quote: svc.quote,
+      t: svc.t,
+    });
+  }
 
   const parts: WorkOrderPart[] = [];
   for (const line of Array.isArray(draft?.parts) ? draft.parts : []) {
@@ -76,7 +100,7 @@ export async function POST(request: Request) {
     });
   }
 
-  if (!service && parts.length === 0) {
+  if (services.length === 0 && parts.length === 0) {
     return bad("Add a service or a part before booking.");
   }
 
@@ -86,19 +110,7 @@ export async function POST(request: Request) {
   if (!bookable.ok) return bad(bookable.error, 409);
 
   // --- build it -------------------------------------------------------------
-  const totals = calcTotals({
-    service: service
-      ? {
-          id: service.id,
-          n: service.n + (service.labor ? " (labor)" : ""),
-          p: service.p,
-          d: service.d,
-          quote: service.quote,
-        }
-      : null,
-    parts,
-    loc,
-  });
+  const totals = calcTotals({ services, parts, loc });
 
   const booking: Booking = {
     id: await nextWorkOrderNumber(existing),
@@ -110,15 +122,7 @@ export async function POST(request: Request) {
       model: str(draft?.model),
       miles: str(draft?.miles),
     },
-    service: service
-      ? {
-          id: service.id,
-          n: service.n + (service.labor ? " (labor)" : ""),
-          p: service.p,
-          d: service.d,
-          quote: service.quote,
-        }
-      : null,
+    services,
     parts,
     loc,
     date,

@@ -80,7 +80,19 @@ export interface Vehicle {
   menuEng: string;
   /** Value for the work order's model dropdown. */
   modelOption: string;
+  /** Bundles — the one-click cards. "Major refresh", "Cooling refresh". */
   services: ServicePackage[];
+  /**
+   * À la carte maintenance, ticked from the "Service package" tile. Trans
+   * fluid, oil, gaskets, valley plate — the jobs a customer combines for one
+   * visit rather than picking a prepackaged bundle.
+   */
+  menu: ServicePackage[];
+  /**
+   * Labor-only work, ticked from the "Installs" tile. Brakes through
+   * performance and cosmetic — the customer supplies the part or buys it here.
+   */
+  installs: ServicePackage[];
   parts: Part[];
 }
 
@@ -105,11 +117,18 @@ export interface WorkOrderService {
   p: number;
   d: number;
   quote?: boolean;
+  /** Time estimate, carried through so the shop sees it on the work order. */
+  t?: string;
 }
 
 /** What the customer builds up in the drawer. */
 export interface WorkOrderState {
-  service: WorkOrderService | null;
+  /**
+   * A visit can combine jobs — trans fluid and an oil change and a valley
+   * plate. Order is the order they were added, which is how the drawer and the
+   * emailed work order list them.
+   */
+  services: WorkOrderService[];
   parts: WorkOrderPart[];
   loc: ServiceLocation;
   vehicleSlug: VehicleSlug | null;
@@ -153,7 +172,7 @@ export interface Booking {
     model: string;
     miles: string;
   };
-  service: WorkOrderService | null;
+  services: WorkOrderService[];
   parts: WorkOrderPart[];
   loc: ServiceLocation;
   date: string;

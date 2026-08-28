@@ -58,7 +58,7 @@ export function WorkOrderDrawer() {
 }
 
 function DrawerBody() {
-  const { state, totals, setField, setLoc, removePart, clearService, closeDrawer, reset, toast } =
+  const { state, totals, setField, setLoc, removePart, removeService, closeDrawer, reset, toast } =
     useWorkOrder();
 
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
@@ -127,7 +127,7 @@ function DrawerBody() {
   const handleSubmit = useCallback(async () => {
     setError(null);
 
-    if (!state.service && state.parts.length === 0) {
+    if (state.services.length === 0 && state.parts.length === 0) {
       toast("Pick a service or add a part first");
       return;
     }
@@ -365,22 +365,24 @@ function DrawerBody() {
 
       {/* --- line items --- */}
       <div className="lines">
-        {state.service ? (
-          <div className="line">
-            <span>
-              {state.service.n}
-              {state.loc === "mobile" ? " · mobile" : ""}
-              <button
-                type="button"
-                onClick={clearService}
-                aria-label={`Remove ${state.service.n}`}
-                className="ml-2 border-0 bg-transparent text-sm text-muted hover:text-paper"
-              >
-                ✕
-              </button>
-            </span>
-            <span>{state.service.quote ? "quoted" : money(state.service.p)}</span>
-          </div>
+        {state.services.length > 0 ? (
+          state.services.map((s) => (
+            <div className="line" key={s.id}>
+              <span>
+                {s.n}
+                {s.t && <span className="text-muted"> · {s.t}</span>}
+                <button
+                  type="button"
+                  onClick={() => removeService(s.id)}
+                  aria-label={`Remove ${s.n}`}
+                  className="ml-2 border-0 bg-transparent text-sm text-muted hover:text-paper"
+                >
+                  ✕
+                </button>
+              </span>
+              <span>{s.quote ? "quoted" : money(s.p)}</span>
+            </div>
+          ))
         ) : (
           <div className="line italic text-muted">
             No service selected yet — labor-only bookings welcome.

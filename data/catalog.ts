@@ -96,11 +96,13 @@ export const CATALOG: Part[] = [
     id: "ppe-headers",
     b: "PPE",
     n: "PPE Long-tube headers",
-    p: 1795,
-    tag: "MAP",
+    // Priced per vehicle — the shop quotes it rather than listing one number.
+    p: 0,
+    tag: "quoted",
     badges: ["tested", "Performance pick"],
     fit: "IS F · RC F · GS F · IS500",
     with: "exhaust gaskets, header hardware kit, plugs, a tune",
+    quote: true,
     platforms: ["isf", "rcf", "gsf", "is500"],
   },
   {
