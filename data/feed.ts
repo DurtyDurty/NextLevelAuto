@@ -42,12 +42,12 @@ export const FEED_POSTS: FeedPost[] = [
   },
   {
     id: "5",
-    label: "Focus RS",
-    caption: "Not just Lexus. RS in for fluids, brakes and a downpipe install.",
+    label: "LC500",
+    caption: "LC500 up on the lift for a fluid service. Same 2UR V8, a very different car around it.",
   },
   {
     id: "6",
-    label: "Detail",
-    caption: "Paint correction and ceramic on an LC500. Mobile detail available.",
+    label: "Other makes",
+    caption: "Not just Lexus. All makes welcome — fluids, brakes, bolt-ons and diagnostics.",
   },
 ];
