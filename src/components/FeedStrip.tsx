@@ -67,7 +67,13 @@ export function FeedStrip({ posts, intervalMs = 3200 }: { posts: FeedPost[]; int
           <>
             {post.image ? (
               <div className="relative aspect-square">
-                <Image src={post.image} alt="" fill className="object-cover" sizes="260px" />
+                <Image
+                  src={post.image}
+                  alt={post.label}
+                  fill
+                  className="object-cover"
+                  sizes="260px"
+                />
               </div>
             ) : (
               <div className="grid aspect-square place-items-center bg-gradient-to-br from-[#1c1c1f] to-[#0f0f11] font-display text-[40px] font-extrabold uppercase text-muted">
