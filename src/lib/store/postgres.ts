@@ -1,10 +1,14 @@
-import { neon } from "@neondatabase/serverless";
+import postgres from "postgres";
 import type { Booking } from "@/lib/types";
 import { SlotTakenError, type BookingStore } from "./types";
 
 /**
- * Production store: Postgres (Neon, Vercel Postgres, Supabase — any of them,
- * over the connection string in DATABASE_URL).
+ * Production store: Postgres over the connection string in DATABASE_URL.
+ *
+ * The driver is postgres.js, which speaks the ordinary Postgres wire protocol,
+ * so any provider works: Supabase, Neon, Vercel Postgres, RDS, a container on
+ * a laptop. (It replaced @neondatabase/serverless, which talks HTTP to Neon's
+ * own endpoint and therefore only ever worked against Neon.)
  *
  * Shape: one row per booking. `date`, `time` and `status` are real columns so
  * the calendar can ask "how many cars are already arriving at 7:00 on the 14th"
@@ -13,7 +17,21 @@ import { SlotTakenError, type BookingStore } from "./types";
  * booking never needs a migration.
  */
 export function createPostgresStore(connectionString: string): BookingStore {
-  const sql = neon(connectionString);
+  const sql = postgres(connectionString, {
+    // Every serverless invocation is its own process, so one connection each is
+    // what we want — pooling is the pooler's job, not ours. Without this cap a
+    // traffic spike opens a connection per lambda and exhausts the database.
+    max: 1,
+    idle_timeout: 20,
+    connect_timeout: 10,
+
+    // Supabase's transaction pooler (port 6543) hands a different backend to
+    // each statement, so a prepared statement from one is gone by the next.
+    // Disabling them costs a little planning time and works on every provider.
+    prepare: false,
+
+    ssl: sslModeFor(connectionString),
+  });
 
   /**
    * Creates the table on first use. Idempotent, so there's no separate migrate
@@ -96,4 +114,16 @@ export function createPostgresStore(connectionString: string): BookingStore {
       return toBooking(rows[0] as Record<string, unknown>);
     },
   };
+}
+
+/**
+ * Hosted Postgres requires TLS; a local one usually has none. "require" means
+ * encrypt but don't verify the certificate chain — the right setting for
+ * Supabase's pooler, whose certificate is signed for a shared hostname.
+ * An explicit sslmode in the URL always wins.
+ */
+function sslModeFor(connectionString: string): "require" | false | undefined {
+  if (/[?&]sslmode=/.test(connectionString)) return undefined;
+  const isLocal = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(connectionString);
+  return isLocal ? false : "require";
 }

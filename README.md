@@ -37,9 +37,20 @@ Storage picks itself from the environment:
 | not set | `data/bookings.json` | Zero-config local dev. **On Vercel this silently loses bookings** — the filesystem is read-only and wiped each deploy, so work orders would email but never save and the calendar would never mark a slot taken. The app logs a loud warning if it detects this. |
 | set | Postgres | Bookings persist, the calendar blocks taken slots, `/admin` shows real history. |
 
-Provision Postgres from the Vercel dashboard (**Storage → Create → Neon/Postgres**); it sets
-`DATABASE_URL` for you. The `bookings` table is created automatically on first write — there's no
-migrate step to forget.
+The `bookings` table is created automatically on first write — there's no migrate step to forget.
+
+**With Supabase:** create a project, then **Project Settings → Database → Connection string →
+Transaction pooler**, and paste that into Vercel as `DATABASE_URL`. Two details decide whether this
+works:
+
+- **Port 6543, not 5432.** The "Direct connection" string is IPv6-only; Vercel's functions are IPv4
+  and will hang on it. The pooler is IPv4 and is what serverless wants anyway.
+- **The username is `postgres.<project-ref>`**, not plain `postgres`. It's already correct in the
+  string Supabase gives you — just don't hand-edit it.
+
+Substitute your database password for `[YOUR-PASSWORD]` in the copied string. Nothing else needs
+configuring: the driver already disables prepared statements and caps itself at one connection per
+function, which is what the transaction pooler requires.
 
 Backends live in [`src/lib/store/`](src/lib/store/) behind a three-method interface. Adding
 Supabase or Airtable means one new file and one line in `index.ts`.
