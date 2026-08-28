@@ -6,6 +6,7 @@ import "react-day-picker/style.css";
 import { POLICY, SHOP } from "@data/shop";
 import { MODEL_OPTIONS, YEAR_OPTIONS } from "@data/vehicles";
 import type { DayAvailability } from "@/lib/types";
+import { DEMO_MODE } from "@/lib/demo";
 import { fromISODate, longDate, money, slotLabel, toISODate } from "@/lib/format";
 import { useWorkOrder } from "@/components/WorkOrderProvider";
 
@@ -444,10 +445,14 @@ function DrawerBody() {
         disabled={submitting}
       >
         {submitting
-          ? "Sending to the shop…"
-          : PAYMENTS_ENABLED
-            ? "Pay deposit & lock the date"
-            : "Lock the date"}
+          ? DEMO_MODE
+            ? "Building the work order…"
+            : "Sending to the shop…"
+          : DEMO_MODE
+            ? "See the confirmation"
+            : PAYMENTS_ENABLED
+              ? "Pay deposit & lock the date"
+              : "Lock the date"}
       </button>
 
       <p className="note mt-2.5">
@@ -501,11 +506,28 @@ function Success({
         </button>
       </div>
 
-      <b className="block text-center font-display text-[32px] uppercase text-ok">Locked in</b>
+      <b
+        className={`block text-center font-display text-[32px] uppercase ${
+          DEMO_MODE ? "text-paper" : "text-ok"
+        }`}
+      >
+        {DEMO_MODE ? "Preview booking" : "Locked in"}
+      </b>
 
       <p className="mt-2 text-center">
         {longDate(confirmation.date)} at {slotLabel(confirmation.time)}.
       </p>
+
+      {DEMO_MODE && (
+        <p className="mt-3 rounded-lg border border-line bg-panel p-3 text-center text-[13px] leading-snug text-body">
+          This is exactly what a customer would see — but nothing was saved and no work order
+          reached the shop. To book for real, call{" "}
+          <a href={SHOP.phoneHref} className="whitespace-nowrap text-paper underline">
+            {SHOP.phone}
+          </a>
+          .
+        </p>
+      )}
 
       <div className="lines">
         <div className="line">
@@ -563,13 +585,17 @@ function Success({
       </div>
 
       <p className="note mt-3">
-        {confirmation.emailed
-          ? "The work order is in the shop's inbox with a calendar invite attached."
-          : `Heads up — the work order was saved but not emailed. ${confirmation.notificationDetail}`}
+        {DEMO_MODE
+          ? "In the live site this is where the work order lands in the shop's inbox with a calendar invite attached."
+          : confirmation.emailed
+            ? "The work order is in the shop's inbox with a calendar invite attached."
+            : `Heads up — the work order was saved but not emailed. ${confirmation.notificationDetail}`}
       </p>
-      <p className="note mt-1">
-        Text confirmations are a Phase 1 item — for now the shop will call to confirm.
-      </p>
+      {!DEMO_MODE && (
+        <p className="note mt-1">
+          Text confirmations are a Phase 1 item — for now the shop will call to confirm.
+        </p>
+      )}
 
       <button type="button" className="ghost mt-3 w-full" onClick={onStartAnother}>
         Start another

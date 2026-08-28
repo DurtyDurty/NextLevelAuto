@@ -25,17 +25,47 @@ npm run build && npm start   # production build
 
 1. Push this repo to GitHub.
 2. Import it at [vercel.com/new](https://vercel.com/new) — the defaults are correct for Next.js.
-3. Add environment variables from `.env.example` (at minimum `RESEND_API_KEY` and
-   `NEXT_PUBLIC_SITE_URL`, so work orders actually send and OpenGraph images resolve).
+3. Add environment variables. What you need depends on which of the two modes you're deploying.
+
+### Demo mode — the default, and what's deployed today
+
+The site is a showpiece. Every screen works, the calendar is live, the work order prices itself and
+the confirmation issues a real `NLA-#####` — but **the booking is held in memory and forgotten, and
+the shop is never emailed**, whatever mail credentials are present. A banner sits above the header
+on every page and the confirmation screen says the same thing in the customer's words.
+
+No database. No Resend key. Two variables, both optional:
+
+| Variable | Why |
+| --- | --- |
+| `SITE_PASSWORD` | Puts the whole site — pages, API and `/admin` — behind one shared password. Any username works. Leave unset and the preview is public. |
+| `NEXT_PUBLIC_SITE_URL` | So OpenGraph images resolve. (Link previews won't render while `SITE_PASSWORD` is set — the scraper gets the 401 too. That's the gate working.) |
+
+Demo mode is on unless `NEXT_PUBLIC_DEMO_MODE` is exactly `false`. That direction is deliberate: a
+forgotten variable leaves a demo looking like a demo, where the opposite default would quietly mail
+a stranger's fake work order to the shop.
+
+### Going live
+
+Set `NEXT_PUBLIC_DEMO_MODE=false`, and in the same breath:
+
+- **`DATABASE_URL`** — see below. Without it, live mode on Vercel emails work orders it cannot save.
+- **`RESEND_API_KEY`** (or the `SMTP_*` block) — or the shop is never actually told.
+- Put `/admin` behind real auth. `SITE_PASSWORD` is a shared preview password, not a login, and
+  that page lists customer names, phones and notes.
+- Fill in the shop's street address in `data/shop.ts` — it prints on the calendar invite and the
+  ship-to-shop block.
 
 ### Set `DATABASE_URL` before real bookings
 
 Storage picks itself from the environment:
 
-| `DATABASE_URL` | Backend | Behaviour |
+| Environment | Backend | Behaviour |
 | --- | --- | --- |
-| not set | `data/bookings.json` | Zero-config local dev. **On Vercel this silently loses bookings** — the filesystem is read-only and wiped each deploy, so work orders would email but never save and the calendar would never mark a slot taken. The app logs a loud warning if it detects this. |
-| set | Postgres | Bookings persist, the calendar blocks taken slots, `/admin` shows real history. |
+| demo mode (default) | in-memory | The flow completes and forgets. Nothing on disk, nothing in a database, no email. |
+| `DATABASE_URL` set | Postgres | Bookings persist, the calendar blocks taken slots, `/admin` shows real history. |
+| live on Vercel, no `DATABASE_URL` | in-memory, with a loud warning | Work orders email but nothing is saved. Memory rather than the JSON file because Vercel's filesystem is read-only — writing there throws, and the customer's last click becomes a 500. |
+| live locally, no `DATABASE_URL` | `data/bookings.json` | Zero-config local dev. |
 
 The `bookings` table is created automatically on first write — there's no migrate step to forget.
 
@@ -111,8 +141,9 @@ src/lib/                  Logic
 | **Package videos** | Every package shows the dashed "▶ OTIS EXPLAINS THIS SERVICE" placeholder. | Add a `videoUrl` to any package in [`data/services.ts`](data/services.ts) and it becomes a real player. |
 | **Text confirmations** | Not sent. The confirmation screen says the shop will call. | Not built — Phase 1 item. |
 | **Pricing** | Every price, deposit and time estimate is a placeholder from the prototype. The site carries a "sample pricing" footnote wherever they appear. | [`data/services.ts`](data/services.ts) and [`data/catalog.ts`](data/catalog.ts). |
-| **`/admin` auth** | None. It's an unlinked route on a prototype, and so is `PATCH /api/bookings/[id]`. | Put both behind a login before this is public. |
-| **Persistence** | Postgres when `DATABASE_URL` is set, JSON file otherwise. | [`src/lib/store/`](src/lib/store/) |
+| **`/admin` auth** | None of its own. `SITE_PASSWORD` covers it while the site is a gated preview; that's a shared password, not a login, and `PATCH /api/bookings/[id]` is equally open behind it. | Put both behind a real login before bookings are real. |
+| **Persistence** | In-memory in demo mode; Postgres when `DATABASE_URL` is set; JSON file locally. | [`src/lib/store/`](src/lib/store/) |
+| **Booking itself** | Demo mode: the flow runs end to end and forgets. Nothing saved, nothing emailed, banner and confirmation say so. | [`src/lib/demo.ts`](src/lib/demo.ts) — set `NEXT_PUBLIC_DEMO_MODE=false` to go live. |
 | **Shop street address** | `data/shop.ts` has the city and ZIP but not the street. It appears in the ship-to-shop block and the calendar invite. | [`data/shop.ts`](data/shop.ts) — see `TODO(Otis)`. |
 
 ## What the shop needs to supply

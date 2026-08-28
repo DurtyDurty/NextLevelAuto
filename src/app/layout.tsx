@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SHOP } from "@data/shop";
+import { DemoBanner } from "@/components/DemoBanner";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Toast } from "@/components/Toast";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <WorkOrderProvider>
+          <DemoBanner />
           <Header />
           <VehicleMenu />
           <main>{children}</main>

@@ -3,6 +3,7 @@ import path from "node:path";
 import { SHOP } from "@data/shop";
 import type { Booking } from "@/lib/types";
 import { buildIcs, googleCalendarUrl } from "@/lib/calendar";
+import { DEMO_MODE, DEMO_NOTICE } from "@/lib/demo";
 import { workOrderHtml, workOrderText, workOrderTitle } from "@/lib/workOrder";
 
 /**
@@ -40,6 +41,15 @@ export async function sendWorkOrder(booking: Booking): Promise<DeliveryResult> {
     workOrderHtml(booking) +
     `<p><a href="${googleCalendarUrl(booking)}">Add to Google Calendar</a></p>`;
   const ics = buildIcs(booking);
+
+  // Demo mode never sends, even with credentials present. This is checked
+  // before the transports rather than inside them so there is exactly one way
+  // for a preview booking to reach the shop: someone sets NEXT_PUBLIC_DEMO_MODE
+  // to false on purpose.
+  if (DEMO_MODE) {
+    console.log(`[email] ${booking.id} — suppressed. ${DEMO_NOTICE}`);
+    return { emailed: false, detail: DEMO_NOTICE };
+  }
 
   try {
     if (process.env.RESEND_API_KEY) {
